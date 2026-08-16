@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+  (function(){
+    var saved = localStorage.getItem('workshop-theme');
+    var theme = saved || 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+  })();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coding Basics — Embedded Systems Workshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .concept-grid { display:grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 20px; }
+  @media (max-width: 860px) { .concept-grid { grid-template-columns: 1fr; } }
+  .concept-card { background: var(--bg-panel); border:1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+  .concept-card h3 { margin-bottom: 4px; }
+  .code-line { font-family: var(--mono); font-size: .8rem; color: var(--signal-cyan); background: var(--bg); border:1px solid var(--border); border-radius:6px; padding:10px 12px; margin: 10px 0 16px; }
+  .flow { display:flex; justify-content:center; }
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  .trace-box { background: var(--bg-panel-raised); border:1px solid var(--border); border-radius: var(--radius); padding: 28px; margin-top: 56px; }
+  .trace-row { display:flex; gap: 14px; align-items:center; font-family: var(--mono); font-size: .85rem; padding: 8px 0; border-bottom: 1px dashed var(--border); }
+  .trace-row:last-child { border-bottom: none; }
+  .trace-row .ln { color: var(--text-faint); width: 26px; }
+  .trace-row .active { color: var(--signal-cyan); }
+  .trace-row .val { margin-left: auto; color: var(--copper-brt); }
+</style>
+</head>
+<body>
+<nav class="site-nav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><span class="chip"></span>RAS × Embedded Workshop</a>
+    <button class="nav-toggle" aria-label="Toggle menu">☰</button>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="agenda.html">Agenda</a></li>
+      <li><a href="arduino-basics.html">Arduino Basics</a></li>
+      <li><a href="coding-basics.html" class="active">Coding Basics</a></li>
+      <li><a href="build1-sensing.html">Build: Sensing</a></li>
+      <li><a href="esp32-deepdive.html">ESP32 Deep Dive</a></li>
+      <li><a href="final-project.html">Final Project</a></li>
+      <li><a href="resources.html">Resources</a></li>
+  </ul>
+    <div class="theme-toggle" role="button" aria-label="Toggle light/dark theme">
+      <span data-theme="dark">Dark</span><span data-theme="light">Light</span>
+    </div>
+  </div>
+</nav>
+
+<header style="padding:80px 0 20px;">
+  <div class="wrap section-head left">
+    <div class="eyebrow">Stage 02 · woven into Build 1</div>
+    <h1>Coding Basics</h1>
+    <p style="max-width:600px;">Code isn't magic — it's the chip reading instructions one at a time, top to bottom, making decisions exactly like these four patterns.</p>
+  </div>
+</header>
+
+<section style="padding-top:0;">
+  <div class="wrap">
+    <div class="reveal" style="max-width:720px; margin-bottom:48px;">
+      <h3>What is programming, actually?</h3>
+      <p>Programming is writing a precise, ordered list of instructions — because a chip has zero judgement of its own. It does exactly what the code says, in exactly the order the code says it, every single time. "Why we code" comes down to this: code is how we give a $2 chip the ability to make decisions.</p>
+
+      <h3 style="margin-top:28px;">What happens when you hit "Upload"?</h3>
+      <p>Three things happen, in order, and it's worth knowing all three:</p>
+      <ul class="keypoints">
+        <li><strong>Write</strong> — you write C/C++ code in the Arduino IDE</li>
+        <li><strong>Compile</strong> — the IDE translates your readable code into machine code (raw instructions the chip's processor understands) and checks for errors</li>
+        <li><strong>Upload / Flash</strong> — that machine code gets copied over USB into the chip's flash memory — permanent storage that survives power-off</li>
+      </ul>
+      <p>After that, the USB cable's job is done. The chip runs entirely on its own from flash memory — that's why a finished Arduino project doesn't need a laptop attached to keep working.</p>
+
+      <h3 style="margin-top:28px;">The shape every Arduino program takes</h3>
+      <p>Unlike a laptop running many programs via an operating system, a microcontroller program has exactly one entry point and one repeating block:</p>
+      <div class="code-line" style="max-width:340px;">void setup() { ... }  <span style="color:var(--text-faint);">// runs once</span><br>void loop() { ... }   <span style="color:var(--text-faint);">// runs forever</span></div>
+      <p style="margin-top:10px;">Everything you'll write today lives in one of those two blocks. That's the "type" of programming embedded systems use — a bare, non-stop loop, not a windowed app.</p>
+    </div>
+
+    <div class="section-head left reveal">
+      <div class="eyebrow">Now, the basic building blocks</div>
+      <h2 style="font-size:1.5rem;">Coding knowledge for Arduino</h2>
+    </div>
+
+    <div class="concept-grid">
+
+      <div class="concept-card reveal">
+        <h3>if</h3>
+        <div class="code-line">if (distance &lt; 10) { alert(); }</div>
+        <div class="flow">
+          <svg viewBox="0 0 200 190" width="200">
+            <rect x="70" y="6" width="60" height="26" rx="6" fill="var(--bg-panel-raised)" stroke="#4FA8D8"/>
+            <text x="100" y="23" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-size="9">start</text>
+            <polygon points="100,46 150,80 100,114 50,80" fill="var(--bg-panel-raised)" stroke="#C97A45"/>
+            <text x="100" y="84" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-size="8">dist&lt;10?</text>
+            <text x="158" y="83" fill="var(--text-dim)" font-family="IBM Plex Mono" font-size="8">no</text>
+            <text x="108" y="130" fill="var(--text-dim)" font-family="IBM Plex Mono" font-size="8">yes</text>
+            <rect x="70" y="138" width="60" height="26" rx="6" fill="var(--bg-panel-raised)" stroke="#63D9C9"/>
+            <text x="100" y="155" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-size="9">alert()</text>
+            <line x1="100" y1="32" x2="100" y2="46" stroke="var(--text-faint)"/>
+            <line x1="100" y1="114" x2="100" y2="138" stroke="var(--text-faint)"/>
+            <path d="M150,80 C 175,80 175,180 130,180 L 100,180 L 100,164" fill="none" stroke="var(--text-faint)"/>
+            <circle r="3" fill="#63D9C9"><animateMotion dur="2.4s" repeatCount="indefinite" path="M100,19 L100,46 L100,80 L100,114 L100,151"/></circle>
+          </svg>
+        </div>
+        <p>Check one condition. If it's true, run the block. If not, skip it entirely and move on.</p>
+      </div>
+
+      <div class="concept-card reveal">
+        <h3>if / else</h3>
+        <div class="code-line">if (level &gt; 80) fill=red;<br>else fill=blue;</div>
+        <div class="flow">
+          <svg viewBox="0 0 220 170" width="220">
+            <rect x="80" y="6" width="60" height="24" rx="6" fill="var(--bg-panel-raised)" stroke="#4FA8D8"/>
+            <text x="110" y="22" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-size="9">start</text>
+            <polygon points="110,44 160,74 110,104 60,74" fill="var(--bg-panel-raised)" stroke="#C97A45"/>
+            <text x="110" y="78" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-size="8">level&gt;80?</text>
+            <rect x="10" y="120" width="70" height="26" rx="6" fill="var(--bg-panel-raised)" stroke="#D8664F"/>
+            <text x="45" y="137" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-size="8">fill = red</text>
+            <rect x="140" y="120" width="70" height="26" rx="6" fill="var(--bg-panel-raised)" stroke="#4FA8D8"/>
+            <text x="175" y="137" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-size="8">fill = blue</text>
+            <text x="65" y="112" fill="var(--text-dim)" font-family="IBM Plex Mono" font-size="8">yes</text>
+            <text x="150" y="112" fill="var(--text-dim)" font-family="IBM Plex Mono" font-size="8">no</text>
+            <line x1="110" y1="30" x2="110" y2="44" stroke="var(--text-faint)"/>
+            <path d="M85,90 L45,120" fill="none" stroke="var(--text-faint)"/>
+            <path d="M135,90 L175,120" fill="none" stroke="var(--text-faint)"/>
+          </svg>
+        </div>
+        <p>Two exclusive paths — exactly one branch runs, never both, never neither.</p>
+      </div>
+
+      <div class="concept-card reveal">
+        <h3>while</h3>
+        <div class="code-line">while (!done) { read(); }</div>
+        <div class="flow">
+          <svg viewBox="0 0 200 170" width="200">
+            <rect x="70" y="6" width="60" height="24" rx="6" fill="var(--bg-panel-raised)" stroke="#4FA8D8"/>
+            <text x="100" y="22" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-size="9">start</text>
+            <polygon points="100,44 150,74 100,104 50,74" fill="var(--bg-panel-raised)" stroke="#C97A45"/>
+            <text x="100" y="78" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-size="8">!done?</text>
+            <rect x="70" y="118" width="60" height="26" rx="6" fill="var(--bg-panel-raised)" stroke="#63D9C9"/>
+            <text x="100" y="135" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-size="8">read()</text>
+            <text x="108" y="112" fill="var(--text-dim)" font-family="IBM Plex Mono" font-size="8">yes</text>
+            <text x="158" y="77" fill="var(--text-dim)" font-family="IBM Plex Mono" font-size="8">no → exit</text>
+            <line x1="100" y1="30" x2="100" y2="44" stroke="var(--text-faint)"/>
+            <line x1="100" y1="104" x2="100" y2="118" stroke="var(--text-faint)"/>
+            <path d="M70,131 C 20,131 20,74 50,74" fill="none" stroke="var(--text-faint)"/>
+            <circle r="3" fill="#63D9C9"><animateMotion dur="2.6s" repeatCount="indefinite" path="M100,74 L100,104 L100,131 L20,131 L20,74 L50,74"/></circle>
+          </svg>
+        </div>
+        <p>Check <em>first</em>, then act. If the condition starts false, the loop body never runs at all.</p>
+      </div>
+
+      <div class="concept-card reveal">
+        <h3>do / while</h3>
+        <div class="code-line">do { ping(); } while (waiting);</div>
+        <div class="flow">
+          <svg viewBox="0 0 200 170" width="200">
+            <rect x="70" y="6" width="60" height="24" rx="6" fill="var(--bg-panel-raised)" stroke="#4FA8D8"/>
+            <text x="100" y="22" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-size="9">start</text>
+            <rect x="70" y="40" width="60" height="26" rx="6" fill="var(--bg-panel-raised)" stroke="#63D9C9"/>
+            <text x="100" y="57" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-size="8">ping()</text>
+            <polygon points="100,80 150,110 100,140 50,110" fill="var(--bg-panel-raised)" stroke="#C97A45"/>
+            <text x="100" y="114" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-size="8">waiting?</text>
+            <text x="108" y="150" fill="var(--text-dim)" font-family="IBM Plex Mono" font-size="8">yes</text>
+            <text x="158" y="113" fill="var(--text-dim)" font-family="IBM Plex Mono" font-size="8">no → exit</text>
+            <line x1="100" y1="30" x2="100" y2="40" stroke="var(--text-faint)"/>
+            <line x1="100" y1="66" x2="100" y2="80" stroke="var(--text-faint)"/>
+            <path d="M100,140 C 100,160 20,160 20,110 C 20,80 50,80 50,80" fill="none" stroke="var(--text-faint)"/>
+            <circle r="3" fill="#63D9C9"><animateMotion dur="2.6s" repeatCount="indefinite" path="M100,53 L100,80 L100,140 L20,140 L20,80 L50,80 L100,53"/></circle>
+          </svg>
+        </div>
+        <p>Act <em>first</em>, then check. The body always runs at least once — useful for "take one sensor reading, then decide."</p>
+      </div>
+
+    </div>
+
+    <div class="trace-box reveal">
+      <div class="eyebrow">Trace it live</div>
+      <h3 style="color:var(--text); font-family:var(--display); font-size:1.15rem;">Watching the chip execute, line by line</h3>
+      <div class="trace-row"><span class="ln">1</span><span>int distance = readSensor();</span><span class="val">→ 7</span></div>
+      <div class="trace-row"><span class="ln">2</span><span>if (distance &lt; 10) {</span><span class="val">true</span></div>
+      <div class="trace-row active"><span class="ln">3</span><span>&nbsp;&nbsp;moveServo(90);</span><span class="val">running →</span></div>
+      <div class="trace-row"><span class="ln">4</span><span>}</span><span class="val"></span></div>
+      <div class="trace-row"><span class="ln">5</span><span>delay(100);  // then loop() runs again</span><span class="val"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="center" style="padding-top:20px;">
+  <div class="wrap">
+    <a href="build1-sensing.html" class="btn btn-primary">Next: Build 1 — Sensing →</a>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap"><p>IEEE RAS Student Branch — Rajarata University of Sri Lanka &middot; Delivered by <a href="mailto:zamnasik@gmail.com">Mohammed Nasik</a>, Software &amp; Embedded Engineer</p><p><a href="agenda.html">← Back to agenda</a></p></div>
+</footer>
+<script src="js/main.js"></script>
+</body>
+</html>

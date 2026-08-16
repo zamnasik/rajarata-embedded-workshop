@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+  (function(){
+    var saved = localStorage.getItem('workshop-theme');
+    var theme = saved || 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+  })();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build 1: Sensing — Embedded Systems Workshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .two-col { display:grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: start; }
+  @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+  .steps-list { list-style:none; margin:0; padding:0; counter-reset: step; }
+  .steps-list li { counter-increment: step; position:relative; padding: 16px 0 16px 44px; border-bottom: 1px dashed var(--border); }
+  .steps-list li:last-child { border-bottom:none; }
+  .steps-list li::before {
+    content: counter(step); position:absolute; left:0; top:14px;
+    width: 28px; height:28px; border-radius:50%; background: var(--bg-panel-raised); border:1px solid var(--copper);
+    color: var(--copper-brt); font-family: var(--mono); font-size:.8rem; display:flex; align-items:center; justify-content:center;
+  }
+  .steps-list h4 { margin: 0 0 4px; font-size: .98rem; color: var(--text); }
+  .steps-list p { margin:0; font-size:.86rem; }
+
+  .bottle-demo { display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .bottle { width: 90px; height: 200px; border: 3px solid var(--signal-blue); border-radius: 0 0 14px 14px; position: relative; overflow:hidden; background: var(--bg); }
+  .bottle::before { content:''; position:absolute; top:-3px; left:20px; width:50px; height:16px; border:3px solid var(--signal-blue); border-bottom:none; border-radius: 6px 6px 0 0; }
+  .water { position:absolute; bottom:0; left:0; right:0; background: linear-gradient(180deg, var(--signal-cyan), var(--mask-green-brt)); animation: waterlevel 6s ease-in-out infinite; }
+  @keyframes waterlevel { 0%{height:15%;} 30%{height:75%;} 55%{height:40%;} 80%{height:90%;} 100%{height:15%;} }
+  .readout { font-family: var(--mono); color: var(--signal-cyan); font-size: 1rem; }
+  .graph { width: 100%; height: 90px; }
+  .graph-line { fill:none; stroke: var(--signal-cyan); stroke-width:2; }
+
+  .wiring-diagram { width: 100%; }
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  .code-cta { display:flex; align-items:center; justify-content:space-between; gap: 16px; flex-wrap:wrap; background: var(--bg-panel-raised); border:1px solid var(--border); border-radius: var(--radius); padding: 22px 26px; margin-top: 36px; }
+</style>
+</head>
+<body>
+<nav class="site-nav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><span class="chip"></span>RAS × Embedded Workshop</a>
+    <button class="nav-toggle" aria-label="Toggle menu">☰</button>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="agenda.html">Agenda</a></li>
+      <li><a href="arduino-basics.html">Arduino Basics</a></li>
+      <li><a href="coding-basics.html">Coding Basics</a></li>
+      <li><a href="build1-sensing.html" class="active">Build: Sensing</a></li>
+      <li><a href="esp32-deepdive.html">ESP32 Deep Dive</a></li>
+      <li><a href="final-project.html">Final Project</a></li>
+      <li><a href="resources.html">Resources</a></li>
+  </ul>
+    <div class="theme-toggle" role="button" aria-label="Toggle light/dark theme">
+      <span data-theme="dark">Dark</span><span data-theme="light">Light</span>
+    </div>
+  </div>
+</nav>
+
+<header style="padding:80px 0 20px;">
+  <div class="wrap section-head left">
+    <div class="eyebrow">Stage 03 · 20 min · Arduino</div>
+    <h1>Guided Build 1 — Sensing</h1>
+    <p style="max-width:600px;">Wire the ultrasonic sensor, read live distance, and watch it become a beautiful animated water-level readout — the same value, two ways to see it.</p>
+  </div>
+</header>
+
+<section style="padding-top:0;">
+  <div class="wrap two-col">
+    <div class="reveal">
+      <div class="card">
+        <div class="eyebrow">Wiring</div>
+        <h3 style="color:var(--text);">Arduino Uno + HC-SR04</h3>
+        <svg class="wiring-diagram" viewBox="0 0 380 220">
+          <rect x="30" y="50" width="120" height="120" rx="8" fill="var(--bg-panel-raised)" stroke="#4FA8D8" stroke-width="1.5"/>
+          <text x="90" y="30" text-anchor="middle" fill="var(--text-dim)" font-family="IBM Plex Mono" font-size="10">Arduino Uno</text>
+          <text x="90" y="70" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-size="9">5V</text>
+          <text x="90" y="95" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-size="9">GND</text>
+          <text x="90" y="120" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-size="9">D9 (TRIG)</text>
+          <text x="90" y="145" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-size="9">D10 (ECHO)</text>
+
+          <rect x="250" y="70" width="90" height="60" rx="6" fill="var(--bg-panel-raised)" stroke="#C97A45" stroke-width="1.5"/>
+          <text x="295" y="55" text-anchor="middle" fill="var(--text-dim)" font-family="IBM Plex Mono" font-size="10">HC-SR04</text>
+          <text x="295" y="90" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-size="9">VCC</text>
+          <text x="295" y="105" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-size="9">TRIG</text>
+          <text x="295" y="120" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-size="9">ECHO</text>
+          <text x="295" y="135" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-size="9">GND</text>
+
+          <path d="M150,68 C 200,68 200,88 250,88" fill="none" stroke="#C97A45" stroke-width="1.5"/>
+          <path d="M150,93 C 210,93 210,132 250,132" fill="none" stroke="var(--text-faint)" stroke-width="1.5"/>
+          <path d="M150,118 C 220,118 220,103 250,103" fill="none" stroke="#4FA8D8" stroke-width="1.5"/>
+          <path d="M150,143 C 230,143 230,118 250,118" fill="none" stroke="#63D9C9" stroke-width="1.5"/>
+        </svg>
+        <p style="font-size:.82rem; margin-top:10px;">4 wires: 5V→VCC, GND→GND, D9→TRIG, D10→ECHO.</p>
+      </div>
+
+      <div class="photo-slot reveal" data-caption="Real sensor + bottle setup on the desk" style="margin-top:24px;">
+        <img src="assets/images/build1-setup.jpg" alt="Ultrasonic sensor mounted above a water bottle with Arduino wiring" onerror="this.closest('.photo-slot').classList.add('missing')">
+      </div>
+
+      <ol class="steps-list card" style="margin-top:24px;">
+        <li><h4>Place the sensor</h4><p>Mount the HC-SR04 facing down into an open bottle or container.</p></li>
+        <li><h4>Wire the 4 pins</h4><p>Follow the diagram above exactly — reversed TRIG/ECHO is the #1 mistake.</p></li>
+        <li><h4>Upload the sketch</h4><p>Get the code below, upload it, then open Serial Monitor at 9600 baud.</p></li>
+        <li><h4>Pour water, watch the number change</h4><p>Distance goes down as water rises. That's the whole sensor, understood.</p></li>
+      </ol>
+    </div>
+
+    <div class="reveal">
+      <div class="card center">
+        <div class="eyebrow" style="justify-content:center;">Live view (simulated)</div>
+        <div class="bottle-demo">
+          <div class="bottle"><div class="water"></div></div>
+          <span class="readout">reading: distance ↓ = level ↑</span>
+        </div>
+        <svg class="graph" viewBox="0 0 300 90" style="margin-top:20px;">
+          <polyline class="graph-line" points="0,70 20,55 40,60 60,30 80,40 100,15 120,35 140,20 160,45 180,25 200,50 220,35 240,10 260,30 280,20 300,45">
+            <animate attributeName="points"
+              values="0,70 20,55 40,60 60,30 80,40 100,15 120,35 140,20 160,45 180,25 200,50 220,35 240,10 260,30 280,20 300,45;
+                      0,45 20,60 40,35 60,55 80,20 100,40 120,15 140,45 160,25 180,50 200,10 220,30 240,45 260,20 280,55 300,30;
+                      0,70 20,55 40,60 60,30 80,40 100,15 120,35 140,20 160,45 180,25 200,50 220,35 240,10 260,30 280,20 300,45"
+              dur="5s" repeatCount="indefinite"/>
+          </polyline>
+        </svg>
+        <p style="font-size:.78rem; margin-top:6px;">This is the shape the site's demo mimics — your Serial Monitor will show real numbers.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="code-cta reveal">
+      <div>
+        <div class="eyebrow" style="margin-bottom:6px;">Stage 03 code</div>
+        <h3 style="color:var(--text); font-size:1.05rem; margin:0;">01_sensing_ultrasonic.ino</h3>
+      </div>
+      <a href="resources.html#code" class="btn btn-primary">Get the code →</a>
+    </div>
+  </div>
+</section>
+
+<section class="center" style="padding-top:20px;">
+  <div class="wrap">
+    <a href="esp32-deepdive.html" class="btn btn-primary">Next: ESP32 Deep Dive →</a>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap"><p>IEEE RAS Student Branch — Rajarata University of Sri Lanka &middot; Delivered by <a href="mailto:zamnasik@gmail.com">Mohammed Nasik</a>, Software &amp; Embedded Engineer</p><p><a href="agenda.html">← Back to agenda</a></p></div>
+</footer>
+<script src="js/main.js"></script>
+</body>
+</html>

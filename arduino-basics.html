@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+  (function(){
+    var saved = localStorage.getItem('workshop-theme');
+    var theme = saved || 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+  })();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arduino Basics — Embedded Systems Workshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .topic { padding: 64px 0; border-bottom: 1px solid var(--border); }
+  .topic:last-of-type { border-bottom: none; }
+  .topic-inner { display:grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .topic-inner.rev .diagram { order: -1; }
+  @media (max-width: 860px) { .topic-inner, .topic-inner.rev .diagram { grid-template-columns: 1fr; order: 0; } .topic-inner { grid-template-columns: 1fr; } }
+  .diagram { background: var(--bg-panel); border:1px solid var(--border); border-radius: var(--radius); padding: 28px; min-height: 260px; display:flex; align-items:center; justify-content:center; }
+
+  /* Digital vs analog */
+  .dig-wave, .ana-wave { width: 100%; height: 100px; }
+
+  /* PWM bars */
+  .pwm-row { display:flex; align-items:flex-end; gap: 10px; height: 110px; width:100%; }
+  .pwm-bar { flex:1; background: linear-gradient(180deg, var(--signal-blue), var(--mask-green-brt)); border-radius: 4px 4px 0 0; animation: pwmpulse 2.4s ease-in-out infinite; }
+  .pwm-bar:nth-child(1){height:20%; animation-delay:0s;}
+  .pwm-bar:nth-child(2){height:50%; animation-delay:.15s;}
+  .pwm-bar:nth-child(3){height:80%; animation-delay:.3s;}
+  .pwm-bar:nth-child(4){height:100%; animation-delay:.45s;}
+  .pwm-bar:nth-child(5){height:80%; animation-delay:.6s;}
+  .pwm-bar:nth-child(6){height:50%; animation-delay:.75s;}
+  .pwm-bar:nth-child(7){height:20%; animation-delay:.9s;}
+  @keyframes pwmpulse { 0%,100%{ opacity:.55; } 50%{ opacity:1; } }
+  .pwm-labels { display:flex; justify-content:space-between; font-family:var(--mono); font-size:.7rem; color:var(--text-faint); margin-top:8px; }
+
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  .keypoints { list-style:none; margin:20px 0 0; padding:0; display:flex; flex-direction:column; gap:10px; }
+  .keypoints li { display:flex; gap:10px; font-size:.92rem; color:var(--text-dim); }
+  .keypoints li::before { content:'▸'; color: var(--signal-cyan); flex-shrink:0; }
+</style>
+</head>
+<body>
+<nav class="site-nav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><span class="chip"></span>RAS × Embedded Workshop</a>
+    <button class="nav-toggle" aria-label="Toggle menu">☰</button>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="agenda.html">Agenda</a></li>
+      <li><a href="arduino-basics.html" class="active">Arduino Basics</a></li>
+      <li><a href="coding-basics.html">Coding Basics</a></li>
+      <li><a href="build1-sensing.html">Build: Sensing</a></li>
+      <li><a href="esp32-deepdive.html">ESP32 Deep Dive</a></li>
+      <li><a href="final-project.html">Final Project</a></li>
+      <li><a href="resources.html">Resources</a></li>
+  </ul>
+    <div class="theme-toggle" role="button" aria-label="Toggle light/dark theme">
+      <span data-theme="dark">Dark</span><span data-theme="light">Light</span>
+    </div>
+  </div>
+</nav>
+
+<header style="padding:80px 0 20px;">
+  <div class="wrap section-head left">
+    <div class="eyebrow">Stage 01 · 25 min</div>
+    <h1>Arduino Basics</h1>
+    <p style="max-width:600px;">Before any code, we build the mental model: what a microcontroller is, how it senses the world, and how it moves things. Everything below runs on plain Arduino — no Wi-Fi, no distractions.</p>
+  </div>
+</header>
+
+<section style="padding-bottom:0;">
+  <div class="wrap">
+    <div class="eyebrow">The real hardware</div>
+    <h3 style="color:var(--text);">What's on the table today</h3>
+    <div class="photo-grid">
+      <div class="photo-slot reveal" data-caption="Arduino Uno board"><img src="assets/images/arduino-uno.jpg" alt="Arduino Uno board" onerror="this.closest('.photo-slot').classList.add('missing')"></div>
+      <div class="photo-slot reveal" data-caption="HC-SR04 ultrasonic sensor"><img src="assets/images/hc-sr04.jpg" alt="HC-SR04 ultrasonic sensor" onerror="this.closest('.photo-slot').classList.add('missing')"></div>
+      <div class="photo-slot reveal" data-caption="SG90 servo motor"><img src="assets/images/servo-sg90.jpg" alt="SG90 servo motor" onerror="this.closest('.photo-slot').classList.add('missing')"></div>
+      <div class="photo-slot reveal" data-caption="ESP32 DevKit board"><img src="assets/images/esp32-devkit.jpg" alt="ESP32 DevKit board" onerror="this.closest('.photo-slot').classList.add('missing')"></div>
+    </div>
+  </div>
+</section>
+
+<section class="topic">
+  <div class="wrap topic-inner reveal">
+    <div>
+      <h3>What is a microcontroller?</h3>
+      <p>A laptop runs many programs at once, with an operating system juggling them. A microcontroller like Arduino's ATmega328 runs <strong>one</strong> program, forever, in a tight loop — reading pins, making decisions, writing pins. No OS, no multitasking. That simplicity is exactly why it's reliable enough to run a pacemaker or a car's airbag sensor.</p>
+      <ul class="keypoints">
+        <li>One chip, one job, running non-stop</li>
+        <li>Pins are the only way in or out — no keyboard, no screen</li>
+        <li>Programs run top to bottom, then loop forever</li>
+      </ul>
+    </div>
+    <div class="diagram">
+      <svg viewBox="0 0 300 200" width="100%">
+        <rect x="90" y="60" width="120" height="80" rx="8" fill="var(--bg-panel-raised)" stroke="#4FA8D8" stroke-width="1.5"/>
+        <text x="150" y="105" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-size="12">MCU</text>
+        <text x="150" y="122" text-anchor="middle" fill="var(--text-dim)" font-family="IBM Plex Mono" font-size="9">ATmega328</text>
+        <g stroke="#C97A45" stroke-width="2">
+          <line x1="40" y1="75" x2="90" y2="75"/><line x1="40" y1="95" x2="90" y2="95"/>
+          <line x1="40" y1="115" x2="90" y2="115"/><line x1="40" y1="135" x2="90" y2="135"/>
+          <line x1="210" y1="75" x2="260" y2="75"/><line x1="210" y1="95" x2="260" y2="95"/>
+          <line x1="210" y1="115" x2="260" y2="115"/><line x1="210" y1="135" x2="260" y2="135"/>
+        </g>
+        <circle cx="40" cy="75" r="3" fill="#C97A45"><animate attributeName="opacity" values="1;0.3;1" dur="1.5s" repeatCount="indefinite"/></circle>
+        <circle cx="260" cy="135" r="3" fill="#63D9C9"><animate attributeName="opacity" values="0.3;1;0.3" dur="1.8s" repeatCount="indefinite"/></circle>
+        <text x="150" y="30" text-anchor="middle" fill="var(--text-faint)" font-family="IBM Plex Mono" font-size="9">INPUT PINS (sensors)</text>
+        <text x="150" y="185" text-anchor="middle" fill="var(--text-faint)" font-family="IBM Plex Mono" font-size="9">OUTPUT PINS (motors, LEDs)</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="topic">
+  <div class="wrap topic-inner rev reveal">
+    <div>
+      <h3>Digital vs. analog signals</h3>
+      <p>A digital pin only ever sees two states — HIGH (5V) or LOW (0V). Like a light switch: on or off, nothing in between. An analog pin can read a smooth range of voltages, like a dimmer — useful for things like light sensors or potentiometers where "how much" matters, not just "yes or no."</p>
+      <ul class="keypoints">
+        <li>Digital = binary: HIGH or LOW, 1 or 0</li>
+        <li>Analog = a range: 0 to 5V read as 0–1023</li>
+        <li>Our ultrasonic sensor talks digitally — a pulse, timed</li>
+      </ul>
+    </div>
+    <div class="diagram" style="flex-direction:column; gap:16px;">
+      <svg class="dig-wave" viewBox="0 0 300 90"><polyline points="0,70 40,70 40,20 90,20 90,70 150,70 150,20 200,20 200,70 260,70 260,20 300,20" fill="none" stroke="#4FA8D8" stroke-width="3"/></svg>
+      <span style="font-family:var(--mono); font-size:.72rem; color:var(--text-faint);">DIGITAL — HIGH / LOW</span>
+      <svg class="ana-wave" viewBox="0 0 300 90"><path d="M0,60 C 40,20 80,80 120,40 C 160,10 200,70 240,35 C 260,20 280,50 300,45" fill="none" stroke="#C97A45" stroke-width="3"/></svg>
+      <span style="font-family:var(--mono); font-size:.72rem; color:var(--text-faint);">ANALOG — a smooth range</span>
+    </div>
+  </div>
+</section>
+
+<section class="topic">
+  <div class="wrap topic-inner reveal">
+    <div>
+      <h3>So what exactly is Arduino?</h3>
+      <p>Arduino is a specific, beginner-friendly microcontroller board — a ready-made way to use everything we just covered without designing a chip from scratch. It bundles the microcontroller (ATmega328), a USB connection to upload code, and clearly labeled <strong>input pins</strong> (for reading sensors) and <strong>output pins</strong> (for driving motors, LEDs, buzzers) onto one board you can start using in minutes.</p>
+      <ul class="keypoints">
+        <li>Input pins read the world: sensors, buttons, switches</li>
+        <li>Output pins act on the world: motors, lights, sound</li>
+        <li>Why Arduino specifically: simple free IDE, huge community, hard to permanently break</li>
+      </ul>
+    </div>
+    <div class="photo-slot reveal" data-caption="Arduino Uno, top-down, pins labeled" style="aspect-ratio:4/3;">
+      <img src="assets/images/arduino-io-labeled.jpg" alt="Arduino Uno board with input and output pins visible" onerror="this.closest('.photo-slot').classList.add('missing')">
+    </div>
+  </div>
+</section>
+
+<section class="topic">
+  <div class="wrap reveal" style="max-width:640px;">
+    <h3>What is a sensor? What is an actuator?</h3>
+    <p>Everything Arduino does splits into two jobs: <strong>sensing</strong> (reading something about the world — distance, light, temperature, touch) and <strong>acting</strong> (doing something in response — moving, lighting up, making sound). A sensor turns a physical quantity into an electrical signal Arduino can read; an actuator turns Arduino's electrical signal into physical motion or action.</p>
+    <p>Today we use one of each: the <strong>HC-SR04 ultrasonic sensor</strong> to sense distance, and a <strong>servo motor</strong> as the actuator that responds to it.</p>
+  </div>
+</section>
+
+<section class="topic">
+  <div class="wrap topic-inner reveal">
+    <div>
+      <span class="pill" style="margin-bottom:14px;">SENSOR</span>
+      <h3>How the ultrasonic sensor "sees" distance</h3>
+      <p>The HC-SR04 sends a short burst of ultrasonic sound from its TRIG pin, then listens on its ECHO pin. It measures exactly how long the sound took to bounce off an object and return. Since sound travels at a known speed, timing the round trip gives distance — the same principle bats and submarines use.</p>
+      <p class="mono" style="font-size:.85rem; color:var(--signal-cyan);">distance = (time × speed_of_sound) / 2</p>
+      <ul class="keypoints">
+        <li>TRIG sends the ping, ECHO times the return</li>
+        <li>Divide by 2 because it's a round trip</li>
+        <li>This is the exact value we'll graph as "water level" next</li>
+      </ul>
+    </div>
+    <div class="diagram">
+      <svg viewBox="0 0 300 160" width="100%">
+        <rect x="20" y="65" width="50" height="30" rx="4" fill="var(--bg-panel-raised)" stroke="#C97A45" stroke-width="1.5"/>
+        <text x="45" y="85" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-size="9">HC-SR04</text>
+        <rect x="240" y="40" width="16" height="80" fill="var(--bg-panel)" stroke="#4FA8D8" stroke-width="1.5"/>
+        <text x="248" y="135" text-anchor="middle" fill="var(--text-dim)" font-family="IBM Plex Mono" font-size="8">object</text>
+        <path d="M 70 78 Q 150 40 240 78" fill="none" stroke="#4FA8D8" stroke-width="2" opacity="0.8">
+          <animate attributeName="d" values="M 70 78 Q 150 40 100 78; M 70 78 Q 150 40 240 78; M 70 78 Q 150 40 240 78" dur="1.6s" repeatCount="indefinite"/>
+        </path>
+        <path d="M 240 90 Q 150 130 70 90" fill="none" stroke="#63D9C9" stroke-width="2" opacity="0" >
+          <animate attributeName="opacity" values="0;0;1;0" dur="1.6s" repeatCount="indefinite"/>
+        </path>
+        <text x="150" y="20" text-anchor="middle" fill="var(--text-faint)" font-family="IBM Plex Mono" font-size="9">ping →  ← echo</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="topic">
+  <div class="wrap topic-inner rev reveal">
+    <div>
+      <span class="pill" style="margin-bottom:14px;">ACTUATOR</span>
+      <h3>PWM — how a digital pin fakes "in-between"</h3>
+      <p>A digital pin can't output "40% power" directly — but it can flick on and off so fast the servo motor feels an average. That's Pulse Width Modulation: the wider the "on" pulse in each cycle, the more power gets delivered. It's how one digital pin controls a servo's exact angle.</p>
+      <ul class="keypoints">
+        <li>Short pulse → small angle, long pulse → large angle</li>
+        <li>Cycles repeat ~50 times a second — too fast to see flicker</li>
+        <li>This is exactly what moves our servo in the next stage</li>
+      </ul>
+    </div>
+    <div class="diagram" style="flex-direction:column;">
+      <div class="pwm-row">
+        <div class="pwm-bar"></div><div class="pwm-bar"></div><div class="pwm-bar"></div><div class="pwm-bar"></div><div class="pwm-bar"></div><div class="pwm-bar"></div><div class="pwm-bar"></div>
+      </div>
+      <div class="pwm-labels"><span>LOW DUTY</span><span>HIGH DUTY</span><span>LOW DUTY</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="center" style="padding-top:20px;">
+  <div class="wrap">
+    <a href="coding-basics.html" class="btn btn-primary">Next: Coding Basics →</a>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap"><p>IEEE RAS Student Branch — Rajarata University of Sri Lanka &middot; Delivered by <a href="mailto:zamnasik@gmail.com">Mohammed Nasik</a>, Software &amp; Embedded Engineer</p><p><a href="agenda.html">← Back to agenda</a></p></div>
+</footer>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+  (function(){
+    var saved = localStorage.getItem('workshop-theme');
+    var theme = saved || 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+  })();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Final Project — Embedded Systems Workshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .showcase-hero { padding: 70px 0 40px; text-align:center; }
+  .showcase-hero h1 { max-width: 760px; margin: 0 auto .4em; }
+  .stack-flow { display:flex; align-items:center; justify-content:center; gap: 10px; flex-wrap:wrap; margin: 32px 0 0; }
+  .stack-node { background: var(--bg-panel); border:1px solid var(--border); border-radius: 8px; padding: 12px 18px; font-family: var(--mono); font-size:.85rem; color: var(--text); }
+  .stack-arrow { color: var(--copper-brt); font-family: var(--mono); }
+
+  .dash-mock { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .dash-topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+  .dash-topbar .dots { display:flex; gap:6px; }
+  .dash-topbar .dots span { width:9px; height:9px; border-radius:50%; background: var(--text-faint); }
+  .dash-title { font-family: var(--mono); font-size:.75rem; color: var(--text-faint); }
+  .dash-body { display:grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+  @media (max-width:700px){ .dash-body{ grid-template-columns:1fr; } }
+  .gauge-wrap { display:flex; flex-direction:column; align-items:center; justify-content:center; background: var(--bg-panel); border-radius: 10px; padding: 20px; }
+  .gauge-val { font-family: var(--display); font-size: 2.2rem; color: var(--signal-cyan); margin-top: 8px; }
+  .gauge-label { font-family: var(--mono); font-size:.72rem; color: var(--text-faint); }
+  .plot-wrap { background: var(--bg-panel); border-radius: 10px; padding: 16px; }
+
+  .two-col { display:grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items:start; margin-top: 56px; }
+  @media (max-width:900px){ .two-col{ grid-template-columns:1fr; } }
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+  .code-cta { display:flex; align-items:center; justify-content:space-between; gap: 16px; flex-wrap:wrap; background: var(--bg-panel-raised); border:1px solid var(--border); border-radius: var(--radius); padding: 22px 26px; margin-top: 36px; }
+</style>
+</head>
+<body>
+<nav class="site-nav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><span class="chip"></span>RAS × Embedded Workshop</a>
+    <button class="nav-toggle" aria-label="Toggle menu">☰</button>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="agenda.html">Agenda</a></li>
+      <li><a href="arduino-basics.html">Arduino Basics</a></li>
+      <li><a href="coding-basics.html">Coding Basics</a></li>
+      <li><a href="build1-sensing.html">Build: Sensing</a></li>
+      <li><a href="esp32-deepdive.html">ESP32 Deep Dive</a></li>
+      <li><a href="final-project.html" class="active">Final Project</a></li>
+      <li><a href="resources.html">Resources</a></li>
+  </ul>
+    <div class="theme-toggle" role="button" aria-label="Toggle light/dark theme">
+      <span data-theme="dark">Dark</span><span data-theme="light">Light</span>
+    </div>
+  </div>
+</nav>
+
+<header class="showcase-hero">
+  <div class="wrap">
+    <div class="eyebrow" style="justify-content:center;">Stage 05 · the full build</div>
+    <h1>Smart Water Level System</h1>
+    <p style="max-width:560px; margin:0 auto;">Ultrasonic sensor + servo on ESP32, streaming live to a Python dashboard on your laptop. Hardware and software, working as one system.</p>
+    <div class="stack-flow">
+      <div class="stack-node">Ultrasonic Sensor</div><span class="stack-arrow">→</span>
+      <div class="stack-node">ESP32</div><span class="stack-arrow">→</span>
+      <div class="stack-node">Servo (alert)</div>
+      <span class="stack-arrow">＋</span>
+      <div class="stack-node">Python Dashboard</div>
+    </div>
+  </div>
+</header>
+
+<section style="padding-top:20px;">
+  <div class="wrap">
+    <div class="dash-mock reveal">
+      <div class="dash-topbar">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <div class="dash-title">water_level_dashboard.py — live</div>
+      </div>
+      <div class="dash-body" style="grid-template-columns:1fr;">
+        <img src="assets/images/dashboard-screenshot.png" alt="Screenshot of the real live Python dashboard, showing a distance chart and tank-level gauge" style="width:100%; border-radius:8px; display:block;">
+      </div>
+      <p style="font-size:.75rem; color:var(--text-faint); margin:10px 0 0;">Real screenshot from water_level_dashboard.py — not a mockup.</p>
+    </div>
+
+    <div class="photo-slot reveal" data-caption="Photo: ESP32 + sensor + servo hardware setup on the desk" style="margin-top:24px;">
+      <img src="assets/images/final-project-hardware.jpg" alt="ESP32, ultrasonic sensor and servo wired together on a breadboard" onerror="this.closest('.photo-slot').classList.add('missing')">
+    </div>
+
+    <div class="card reveal" style="margin-top:32px;">
+      <div class="eyebrow">Do it live, step by step</div>
+      <h3 style="color:var(--text);">Build it with me — no video needed</h3>
+      <ol class="steps-list" style="margin-top:6px;">
+        <li><h4>Install ESP32 board support</h4><p>In Arduino IDE: File → Preferences → add the ESP32 boards URL, then install it via Boards Manager. (One-time setup — do this before the session if possible.)</p></li>
+        <li><h4>Wire it up</h4><p>Ultrasonic sensor to GPIO4/GPIO5, servo signal to GPIO18, matching the wiring recap below.</p></li>
+        <li><h4>Upload the firmware</h4><p>Open <code>03_final_project_esp32.ino</code>, select your ESP32 board + port, and upload.</p></li>
+        <li><h4>Confirm it's alive</h4><p>Open Serial Monitor at 115200 baud — you should see <code>distance,alert</code> lines streaming.</p></li>
+        <li><h4>Run the dashboard</h4><p><code>pip install -r requirements.txt</code>, then <code>python water_level_dashboard.py --port YOUR_PORT</code>. No hardware yet? Use <code>--demo</code> first.</p></li>
+      </ol>
+      <p style="font-size:.82rem; margin-top:16px;">Get stuck on any step — wiring, upload errors, port not found — we troubleshoot it live in chat with the actual error message.</p>
+    </div>
+
+    <div class="two-col">
+      <div class="reveal">
+        <h3>How it works</h3>
+        <p>The ESP32 runs the same ultrasonic-reading logic from Build 1, adds servo control when the level crosses a threshold, and serves the readings over serial (or Wi-Fi). The Python app on your laptop reads that stream and renders it as a live chart and gauge — the same skill set as any real IoT product dashboard.</p>
+        <ul class="keypoints" style="list-style:none; padding:0; display:flex; flex-direction:column; gap:10px;">
+          <li>1. ESP32 measures distance every 200ms</li>
+          <li>2. Below threshold → servo signals an alert</li>
+          <li>3. Reading streamed over serial to the laptop</li>
+          <li>4. Python plots it live — chart + gauge, updating in real time</li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <h3>Wiring recap</h3>
+        <p>Identical to Build 1's sensor wiring, plus the servo signal pin and a serial/USB link back to the laptop running the dashboard.</p>
+        <div class="card" style="margin-top:16px;">
+          <p style="font-family:var(--mono); font-size:.8rem; margin:0;">
+            ESP32 GPIO4 → TRIG<br>
+            ESP32 GPIO5 → ECHO<br>
+            ESP32 GPIO18 → Servo signal<br>
+            USB → Laptop (serial + power)
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-cta reveal">
+      <div>
+        <div class="eyebrow" style="margin-bottom:6px;">Stage 05 code</div>
+        <h3 style="color:var(--text); font-size:1.05rem; margin:0;">03_final_project_esp32.ino + water_level_dashboard.py</h3>
+      </div>
+      <a href="resources.html#code" class="btn btn-primary">Get the code →</a>
+    </div>
+  </div>
+</section>
+
+<section class="center" style="padding-top:20px;">
+  <div class="wrap">
+    <a href="resources.html" class="btn btn-primary">See all resources →</a>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap"><p>IEEE RAS Student Branch — Rajarata University of Sri Lanka &middot; Delivered by <a href="mailto:zamnasik@gmail.com">Mohammed Nasik</a>, Software &amp; Embedded Engineer</p><p><a href="agenda.html">← Back to agenda</a></p></div>
+</footer>
+<script src="js/main.js"></script>
+</body>
+</html>

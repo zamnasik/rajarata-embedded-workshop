@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+  (function(){
+    var saved = localStorage.getItem('workshop-theme');
+    var theme = saved || 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+  })();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Embedded Systems Workshop — IEEE RAS Rajarata</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .hero { padding: 110px 0 90px; position: relative; overflow: hidden; }
+  .hero-trace { position: absolute; inset: 0; z-index: 0; opacity: .55; pointer-events: none; }
+  .hero .wrap { position: relative; z-index: 1; }
+  .hero-tags { display:flex; gap:10px; flex-wrap:wrap; margin-bottom: 28px; }
+  .hero h1 { max-width: 780px; }
+  .hero h1 .accent { color: var(--signal-cyan); }
+  .hero p.lead { max-width: 560px; font-size: 1.08rem; }
+  .hero-actions { display:flex; gap:14px; margin-top: 32px; flex-wrap: wrap; }
+
+  .stat-row { display:flex; gap: 40px; margin-top: 64px; flex-wrap: wrap; }
+  .stat b { font-family: var(--display); font-size: 1.8rem; display:block; color: var(--text); }
+  .stat span { font-family: var(--mono); font-size: .78rem; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* Roadmap / breadboard rail */
+  .roadmap { position: relative; }
+  .rail {
+    position: relative;
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    gap: 18px;
+    margin-top: 56px;
+  }
+  .rail::before {
+    content: '';
+    position: absolute; top: 40px; left: 40px; right: 40px; height: 2px;
+    background: repeating-linear-gradient(90deg, var(--copper) 0 10px, transparent 10px 16px);
+    z-index: 0;
+  }
+  .node {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 14px;
+  }
+  .node .via { position: relative; }
+  .node .via::after {
+    content: ''; position: absolute; inset: -6px; border-radius: 50%;
+    border: 1px solid var(--mask-green-brt); opacity: .5;
+  }
+  .node-card {
+    background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; width: 100%; min-height: 150px;
+    transition: transform .2s, border-color .2s;
+  }
+  .node-card:hover { transform: translateY(-4px); border-color: var(--signal-blue); }
+  .node-card .time { font-family: var(--mono); font-size: .72rem; color: var(--copper-brt); }
+  .node-card h4 { font-size: .95rem; margin: 6px 0 6px; }
+  .node-card p { font-size: .82rem; margin: 0; }
+  @media (max-width: 980px) {
+    .rail { grid-template-columns: 1fr 1fr; }
+    .rail::before { display:none; }
+  }
+  @media (max-width: 560px) { .rail { grid-template-columns: 1fr; } }
+
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  .survey-band { background: var(--bg-panel); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .survey-bar { display:flex; height: 14px; border-radius: 100px; overflow: hidden; margin: 20px 0 12px; border:1px solid var(--border); }
+  .survey-legend { display:flex; gap:18px; flex-wrap:wrap; font-family: var(--mono); font-size:.8rem; color: var(--text-dim); }
+  .survey-legend span.dot { width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:6px; }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><span class="chip"></span>RAS × Embedded Workshop</a>
+    <button class="nav-toggle" aria-label="Toggle menu">☰</button>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">Home</a></li>
+      <li><a href="agenda.html">Agenda</a></li>
+      <li><a href="arduino-basics.html">Arduino Basics</a></li>
+      <li><a href="coding-basics.html">Coding Basics</a></li>
+      <li><a href="build1-sensing.html">Build: Sensing</a></li>
+      <li><a href="esp32-deepdive.html">ESP32 Deep Dive</a></li>
+      <li><a href="final-project.html">Final Project</a></li>
+      <li><a href="resources.html">Resources</a></li>
+  </ul>
+    <div class="theme-toggle" role="button" aria-label="Toggle light/dark theme">
+      <span data-theme="dark">Dark</span><span data-theme="light">Light</span>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <svg class="hero-trace" viewBox="0 0 1200 500" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M -50 420 L 250 420 L 300 370 L 600 370 L 650 320 L 1000 320 L 1050 270 L 1300 270"
+          fill="none" stroke="#1B6E4C" stroke-width="2" opacity="0.7"/>
+    <path d="M -50 420 L 250 420 L 300 370 L 600 370 L 650 320 L 1000 320 L 1050 270 L 1300 270"
+          fill="none" stroke="#4FA8D8" stroke-width="2" stroke-dasharray="6 10" opacity="0.5">
+      <animate attributeName="stroke-dashoffset" from="0" to="-160" dur="4s" repeatCount="indefinite"/>
+    </path>
+    <circle r="4" fill="#63D9C9">
+      <animateMotion dur="6s" repeatCount="indefinite"
+        path="M -50 420 L 250 420 L 300 370 L 600 370 L 650 320 L 1000 320 L 1050 270 L 1300 270"/>
+    </circle>
+    <path d="M 1250 40 L 1000 40 L 950 90 L 700 90" fill="none" stroke="#C97A45" stroke-width="1.5" opacity="0.4"/>
+  </svg>
+  <div class="wrap">
+    <div class="hero-tags">
+      <span class="pill">● IEEE RAS — Rajarata University</span>
+      <span class="pill">2-hour session</span>
+      <span class="pill">Aug 17</span>
+    </div>
+    <div class="eyebrow">Session 02 — Embedded Systems &amp; IoT</div>
+    <h1>From a bare Arduino pin<br>to a live <span class="accent">IoT dashboard</span> —<br>in one afternoon.</h1>
+    <p class="lead">A hands-on workshop for 1st, 2nd and 3rd year students: real theory, real wiring, and a real working project you'll actually understand — not just copy.</p>
+    <div class="hero-actions">
+      <a href="agenda.html" class="btn btn-primary">View the agenda →</a>
+      <a href="resources.html" class="btn btn-copper">Jump to code &amp; downloads</a>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat"><b>6</b><span>Session stages</span></div>
+      <div class="stat"><b>2</b><span>Boards: Arduino → ESP32</span></div>
+      <div class="stat"><b>1</b><span>Project, start to finish</span></div>
+      <div class="stat"><b>Free</b><span>Open to all years</span></div>
+    </div>
+  </div>
+</header>
+
+<section style="padding-top:0;">
+  <div class="wrap">
+    <div class="photo-slot reveal" data-caption="Hands wiring a breadboard — the opening hero shot" style="aspect-ratio: 21/9;">
+      <img src="assets/images/hero-hands-on.jpg" alt="Hands wiring an Arduino breadboard with an ultrasonic sensor" onerror="this.closest('.photo-slot').classList.add('missing')">
+    </div>
+  </div>
+</section>
+
+<section class="roadmap">
+  <div class="wrap">
+    <div class="section-head left reveal">
+      <div class="eyebrow">The signal path</div>
+      <h2>Six stops, one continuous build.</h2>
+      <p>Every stage feeds the next — nothing here is a disconnected demo. Follow the trace.</p>
+    </div>
+
+    <div class="rail">
+      <div class="node reveal"><div class="via">01</div>
+        <div class="node-card"><div class="time">25 min</div><h4>Arduino Basics</h4><p>Microcontrollers, signals, PWM &amp; ultrasonic sensing — the theory.</p></div>
+      </div>
+      <div class="node reveal"><div class="via">02</div>
+        <div class="node-card"><div class="time">included</div><h4>Coding Basics</h4><p>What actually happens when your code runs on the chip. if / else / while.</p></div>
+      </div>
+      <div class="node reveal"><div class="via">03</div>
+        <div class="node-card"><div class="time">20 min</div><h4>Build: Sensing</h4><p>Wire the ultrasonic sensor, read live distance, graph it beautifully.</p></div>
+      </div>
+      <div class="node reveal"><div class="via">04</div>
+        <div class="node-card"><div class="time">theory + visual</div><h4>ESP32 Deep Dive</h4><p>Pinout, Wi‑Fi/BT power, and why this tiny board changes everything.</p></div>
+      </div>
+      <div class="node reveal"><div class="via">05</div>
+        <div class="node-card"><div class="time">final build</div><h4>Final Project</h4><p>ESP32 + sensor + servo + a live Python dashboard. The full stack.</p></div>
+      </div>
+      <div class="node reveal"><div class="via">06</div>
+        <div class="node-card"><div class="time">open floor</div><h4>Questions</h4><p>Bring your wiring, your bugs, your "can this do X?"</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="survey-band">
+  <div class="wrap">
+    <div class="eyebrow">Who's in the room</div>
+    <h3 style="color:var(--text); font-family:var(--display); font-size:1.3rem;">73 students surveyed before the session</h3>
+    <div class="survey-bar">
+      <div style="width:65.8%; background:var(--signal-blue);"></div>
+      <div style="width:20.5%; background:var(--copper);"></div>
+      <div style="width:11%; background:var(--mask-green-brt);"></div>
+      <div style="width:2.7%; background:var(--text-faint);"></div>
+    </div>
+    <div class="survey-legend">
+      <span><span class="dot" style="background:var(--signal-blue)"></span>Beginner — 65.8%</span>
+      <span><span class="dot" style="background:var(--copper)"></span>Basic — 20.5%</span>
+      <span><span class="dot" style="background:var(--mask-green-brt)"></span>Intermediate — 11%</span>
+      <span><span class="dot" style="background:var(--text-faint)"></span>Advanced — 2.7%</span>
+    </div>
+    <p style="margin-top:16px; max-width:640px;">That's why we start from zero on real Arduino hardware before touching ESP32 — everyone builds the same foundation before the upgrade.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="card reveal" style="display:flex; gap:24px; align-items:flex-start; flex-wrap:wrap;">
+      <div class="via" style="width:56px; height:56px; font-size:1.1rem;">MN</div>
+      <div style="flex:1; min-width:240px;">
+        <div class="eyebrow" style="margin-bottom:6px;">Your instructor</div>
+        <h3 style="color:var(--text); font-size:1.2rem; margin-bottom:2px;">Mohammed Nasik</h3>
+        <p style="margin-bottom:14px;">Software &amp; Embedded Engineer &middot; <a href="mailto:zamnasik@gmail.com">zamnasik@gmail.com</a></p>
+        <ul class="keypoints">
+          <li>BSc (Hons) Computer Science, Special in Software Engineering — University of Wolverhampton</li>
+          <li>Bachelor of Engineering Technology in Mechatronics Technology</li>
+          <li>BSc (Hons) in Software Engineering — WUSL</li>
+          <li>HND in Electronics and Electrical Engineering</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="center">
+  <div class="wrap">
+    <h2>Ready to trace the whole path?</h2>
+    <p style="max-width:480px; margin:0 auto 28px;">Start with the agenda, or jump straight to the stage you need.</p>
+    <a href="agenda.html" class="btn btn-primary">See the full agenda →</a>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>IEEE RAS Student Branch — Rajarata University of Sri Lanka &middot; Delivered by <a href="mailto:zamnasik@gmail.com">Mohammed Nasik</a>, Software &amp; Embedded Engineer</p>
+    <p>Built for the Aug 17 session</p>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>
